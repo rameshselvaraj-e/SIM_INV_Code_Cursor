@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Servers · DCIM Inventory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Servers</h1>
+  <a href="{{ url_for('create_server') }}" class="btn btn-primary">New server</a>
+</div>
+
+<form method="get" class="filter-bar filter-bar-grid">
+  <input
+    type="text"
+    name="hostname"
+    value="{{ filters.hostname }}"
+    placeholder="Hostname"
+  >
+  <input
+    type="text"
+    name="ip_address"
+    value="{{ filters.ip_address }}"
+    placeholder="IP address"
+  >
+
+  <select name="type">
+    <option value="">Type (any)</option>
+    <option value="physical" {% if filters.type == 'physical' %}selected{% endif %}>Physical</option>
+    <option value="virtual" {% if filters.type == 'virtual' %}selected{% endif %}>Virtual</option>
+  </select>
+
+  <select name="status">
+    <option value="">Status (any)</option>
+    <option value="active" {% if filters.status == 'active' %}selected{% endif %}>Active</option>
+    <option value="inactive" {% if filters.status == 'inactive' %}selected{% endif %}>Inactive</option>
+    <option value="retired" {% if filters.status == 'retired' %}selected{% endif %}>Retired</option>
+  </select>
+
+  <select name="vendor_id">
+    <option value="">Vendor (any)</option>
+    {% for v in vendors %}
+      <option value="{{ v.id }}" {% if filters.vendor_id|int == v.id %}selected{% endif %}>{{ v.name }}</option>
+    {% endfor %}
+  </select>
+
+  <button type="submit" class="btn">Filter</button>
+  <a href="{{ url_for('list_servers') }}" class="btn btn-ghost">Clear</a>
+</form>
+
+<div class="card">
+  <div class="card-body">
+    {% if servers %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Hostname</th>
+            <th>IP address</th>
+            <th>Type</th>
+            <th>Vendor</th>
+            <th>Status</th>
+            <th>Rack</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in servers %}
+            <tr>
+              <td><a href="{{ url_for('server_detail', server_id=s.id) }}">{{ s.hostname }}</a></td>
+              <td>{{ s.ip_address or "-" }}</td>
+              <td>{{ s.server_type|capitalize }}</td>
+              <td>{{ s.vendor.name if s.vendor else "-" }}</td>
+              <td>{{ s.status or "-" }}</td>
+              <td>{{ s.rack_location or "-" }}</td>
+              <td class="text-right">
+                <a href="{{ url_for('edit_server', server_id=s.id) }}" class="btn btn-small">Edit</a>
+                <form
+                  method="post"
+                  action="{{ url_for('delete_server', server_id=s.id) }}"
+                  class="inline-form"
+                  onsubmit="return confirm('Delete this server?');"
+                >
+                  <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No servers found.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

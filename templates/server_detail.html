@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Server {{ server.hostname }} · DCIM Inventory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Server: {{ server.hostname }}</h1>
+  <div class="page-header-actions">
+    <a href="{{ url_for('edit_server', server_id=server.id) }}" class="btn">Edit</a>
+    <a href="{{ url_for('list_servers') }}" class="btn btn-ghost">Back to list</a>
+  </div>
+</div>
+
+<section class="grid grid-3">
+  <div class="card">
+    <div class="card-header"><h2>Overview</h2></div>
+    <div class="card-body details-list">
+      <div><span>Hostname</span><strong>{{ server.hostname }}</strong></div>
+      <div><span>IP address</span><strong>{{ server.ip_address or "-" }}</strong></div>
+      <div><span>Type</span><strong>{{ server.server_type|capitalize }}</strong></div>
+      <div><span>Status</span><strong>{{ server.status or "-" }}</strong></div>
+      <div><span>Rack location</span><strong>{{ server.rack_location or "-" }}</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Hardware & OS</h2></div>
+    <div class="card-body details-list">
+      <div><span>Operating system</span><strong>{{ server.os or "-" }}</strong></div>
+      <div><span>CPU</span><strong>{{ server.cpu or "-" }}</strong></div>
+      <div><span>RAM (GB)</span><strong>{{ server.ram_gb if server.ram_gb is not none else "-" }}</strong></div>
+      <div><span>Storage (TB)</span><strong>{{ server.storage_tb if server.storage_tb is not none else "-" }}</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Vendor & warranty</h2></div>
+    <div class="card-body details-list">
+      <div><span>Vendor</span><strong>{{ server.vendor.name if server.vendor else "-" }}</strong></div>
+      <div><span>Support level</span><strong>{{ server.support_level or "-" }}</strong></div>
+      <div><span>Purchase date</span><strong>{{ server.purchase_date.isoformat() if server.purchase_date else "-" }}</strong></div>
+      <div><span>Warranty start</span><strong>{{ server.warranty_start.isoformat() if server.warranty_start else "-" }}</strong></div>
+      <div><span>Warranty end</span><strong>{{ server.warranty_end.isoformat() if server.warranty_end else "-" }}</strong></div>
+      <div>
+        <span>Warranty status</span>
+        {% if server.warranty_end %}
+          {% if server.is_warranty_expired %}
+            <strong class="badge badge-danger">Expired</strong>
+          {% elif server.warranty_days_remaining <= 30 %}
+            <strong class="badge badge-warning">Expiring in {{ server.warranty_days_remaining }} days</strong>
+          {% else %}
+            <strong class="badge badge-success">Valid ({{ server.warranty_days_remaining }} days left)</strong>
+          {% endif %}
+        {% else %}
+          <strong class="badge">Not set</strong>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mt-lg">
+  <div class="card">
+    <div class="card-header"><h2>Server image</h2></div>
+    <div class="card-body">
+      {% if server.image_filename %}
+        <img
+          src="{{ url_for('static', filename='uploads/servers/' + server.image_filename) }}"
+          alt="Image for {{ server.hostname }}"
+          class="server-image"
+        >
+      {% else %}
+        <p class="muted">No image uploaded for this server.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+

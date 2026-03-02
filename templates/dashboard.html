@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · DCIM Inventory{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Dashboard</h1>
+
+<section class="grid grid-4">
+  <div class="card stat-card">
+    <div class="stat-label">Total servers</div>
+    <div class="stat-value">{{ total_servers }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Physical servers</div>
+    <div class="stat-value">{{ physical_count }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Virtual servers</div>
+    <div class="stat-value">{{ virtual_count }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Vendors with active servers</div>
+    <div class="stat-value">{{ vendors_with_active_servers or 0 }}</div>
+  </div>
+</section>
+
+<section class="grid grid-2 mt-lg">
+  <div class="card">
+    <div class="card-header">
+      <h2>Servers per vendor</h2>
+    </div>
+    <div class="card-body">
+      {% if vendor_counts %}
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Vendor</th>
+              <th class="text-right">Servers</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for name, count in vendor_counts %}
+              <tr>
+                <td>{{ name }}</td>
+                <td class="text-right">{{ count }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">No vendors yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Warranties expiring in next {{ warranty_expiry_days }} days</h2>
+    </div>
+    <div class="card-body">
+      {% if expiring_servers %}
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Hostname</th>
+              <th>Vendor</th>
+              <th>Type</th>
+              <th>Warranty end</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in expiring_servers %}
+              <tr>
+                <td><a href="{{ url_for('server_detail', server_id=s.id) }}">{{ s.hostname }}</a></td>
+                <td>{{ s.vendor.name if s.vendor else "-" }}</td>
+                <td>{{ s.server_type|capitalize }}</td>
+                <td>{{ s.warranty_end.isoformat() if s.warranty_end }}</td>
+                <td>{{ s.status or "-" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">No upcoming warranty expirations in this window.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+

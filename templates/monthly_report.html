@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Monthly report · DCIM Inventory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Monthly report</h1>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <p class="muted">
+      Generate a CSV report of servers based on their purchase date for a given month.
+    </p>
+
+    <form method="get" action="{{ url_for('monthly_report_download') }}" class="form-inline">
+      <div class="form-field">
+        <label for="year">Year</label>
+        <select id="year" name="year">
+          {% for y in years %}
+            <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="month">Month</label>
+        <select id="month" name="month">
+          {% for m in months %}
+            <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>
+              {{ "{:02d}".format(m) }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Download CSV</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

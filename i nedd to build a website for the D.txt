@@ -1,0 +1,27 @@
+i nedd to build a website for the DCIM so the requirement is Srerver inventort, vendor inventory, servers warrenty details.  so the website shold have CURD operation using python, html,css and mysql. the images should have based on the items.                                      Features. Added items, search items, delete items, update items, summary for physical and virtual machines, download monthly report.
+
+
+Status
+All 5 assigned to-dos are fully implemented and marked COMPLETED.
+What’s in place
+[setup-structure]
+Created app.py, config.py, models.py, requirements.txt, README.md.
+Set up templates/ and static/css/ structure; image uploads are configured to static/uploads/servers.
+[implement-crud]
+Implemented SQLAlchemy models Vendor and Server with warranty helper properties.
+Added full CRUD routes for vendors and servers, with search/filtering and image upload/replace handling.
+[implement-dashboard]
+Implemented / dashboard route with total/physical/virtual counts, per-vendor server counts, upcoming warranty expirations, and “vendors with active servers” summary.
+Rendered via dashboard.html using summary cards and tables.
+[implement-reports]
+Implemented /reports/monthly selection page and /reports/monthly/download CSV endpoint (based on purchase_date).
+CSV includes key server fields and a final summary row with total servers.
+[frontend-templates]
+Created base.html, dashboard.html, servers_list.html, server_form.html, server_detail.html, vendors_list.html, vendor_form.html, monthly_report.html, 404.html, 500.html.
+Added styles.css with a modern, responsive “data center” look (cards, tables, filters, flash messages, badges, etc.).
+How to run
+Install deps: pip install -r requirements.txt
+Configure MySQL and set DATABASE_URL and SECRET_KEY (or edit config.py).
+Set FLASK_APP=app.py and FLASK_ENV=development.
+Run flask run and open the app in your browser.
+If you’d like, I can next help you tailor fields, validations, or the CSS to your exact environment.

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Server error · DCIM Inventory{% endblock %}
+
+{% block content %}
+<div class="centered-message">
+  <h1>Something went wrong</h1>
+  <p>An unexpected error occurred. Please try again, or contact the administrator if the problem persists.</p>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Back to dashboard</a>
+</div>
+{% endblock %}
+
